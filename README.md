@@ -19,7 +19,7 @@ macOS 状态栏小工具：点一下，直接看到 **OpenCode Go 的 5 小时 /
 ## 用起来
 
 ```bash
-git clone <你的仓库地址> usagebar && cd usagebar
+git clone https://github.com/LuzhongMakes/UsageBar.git usagebar && cd usagebar
 ./build.sh run          # 编译 + 装到 ~/Applications + 启动（可用 APP_DEST=... 改安装位置）
 ```
 
