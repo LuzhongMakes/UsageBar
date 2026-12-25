@@ -10,47 +10,42 @@ permissions:
 
 jobs:
   build:
-    name: Build (${{ matrix.arch }})
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [arm64, x86_64]
-    env:
-      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build
-        env:
-          APP_DEST: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}
-        run: ./build.sh
+      - name: Build both architectures
+        run: |
+          for ARCH in arm64 x86_64; do
+            APP_DEST="$RUNNER_TEMP/UsageBar-$ARCH" ARCH="$ARCH" ./build.sh
+          done
 
       - name: Verify architecture and signature
-        env:
-          APP: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}/UsageBar.app
         run: |
-          BIN="$APP/Contents/MacOS/UsageBar"
-          test -x "$BIN"
-          lipo "$BIN" -verify_arch "$ARCH"
-          lipo -archs "$BIN"
-          codesign --verify --deep --strict "$APP"
+          for ARCH in arm64 x86_64; do
+            APP="$RUNNER_TEMP/UsageBar-$ARCH/UsageBar.app"
+            BIN="$APP/Contents/MacOS/UsageBar"
+            test -x "$BIN"
+            lipo "$BIN" -verify_arch "$ARCH"
+            lipo -archs "$BIN"
+            codesign --verify --deep --strict "$APP"
+          done
 
-      - name: Package app
-        id: package
-        env:
-          APP: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}/UsageBar.app
+      - name: Package apps
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          ZIP="UsageBar-${VERSION}-macos-${ARCH}.zip"
-          ditto -c -k --keepParent "$APP" "$ZIP"
-          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+          for ARCH in arm64 x86_64; do
+            APP="$RUNNER_TEMP/UsageBar-$ARCH/UsageBar.app"
+            ZIP="dist/UsageBar-${VERSION}-macos-${ARCH}.zip"
+            ditto -c -k --keepParent "$APP" "$ZIP"
+          done
 
-      - name: Upload packaged app
+      - name: Upload packaged apps
         uses: actions/upload-artifact@v4
         with:
-          name: usagebar-${{ matrix.arch }}
-          path: ${{ steps.package.outputs.zip }}
+          name: packaged-apps
+          path: dist/*.zip
           if-no-files-found: error
 
   release:
@@ -60,9 +55,8 @@ jobs:
       - name: Download packaged apps
         uses: actions/download-artifact@v4
         with:
-          pattern: usagebar-*
+          name: packaged-apps
           path: dist
-          merge-multiple: true
 
       - name: List release files
         run: ls -lh dist

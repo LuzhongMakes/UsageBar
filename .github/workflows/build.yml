@@ -8,40 +8,37 @@ on:
 
 jobs:
   build:
-    name: Build (${{ matrix.arch }})
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [arm64, x86_64]
-    env:
-      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Show Swift toolchain
         run: swiftc --version
 
-      - name: Build app bundle
-        env:
-          APP_DEST: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}
-        run: ./build.sh
+      - name: Build app bundles
+        run: |
+          for ARCH in arm64 x86_64; do
+            APP_DEST="$RUNNER_TEMP/UsageBar-$ARCH" ARCH="$ARCH" ./build.sh
+          done
 
       - name: Smoke test with mock data (native architecture only)
         run: |
-          if [ "$(uname -m)" = "$ARCH" ]; then
-            ./build/UsageBar --dump --mock
-          else
-            echo "Skipping execution: $ARCH build on $(uname -m) runner"
-          fi
+          for ARCH in arm64 x86_64; do
+            if [ "$(uname -m)" = "$ARCH" ]; then
+              "$RUNNER_TEMP/UsageBar-$ARCH/UsageBar.app/Contents/MacOS/UsageBar" --dump --mock
+            else
+              echo "Skipping execution: $ARCH build on $(uname -m) runner"
+            fi
+          done
 
       - name: Check bundle and signature
-        env:
-          APP: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}/UsageBar.app
         run: |
-          BIN="$APP/Contents/MacOS/UsageBar"
-          test -x "$BIN"
-          lipo "$BIN" -verify_arch "$ARCH"
-          lipo -archs "$BIN"
-          codesign --verify --deep --strict "$APP"
-          codesign -dv "$APP" 2>&1 | head -3
+          for ARCH in arm64 x86_64; do
+            APP="$RUNNER_TEMP/UsageBar-$ARCH/UsageBar.app"
+            BIN="$APP/Contents/MacOS/UsageBar"
+            test -x "$BIN"
+            lipo "$BIN" -verify_arch "$ARCH"
+            lipo -archs "$BIN"
+            codesign --verify --deep --strict "$APP"
+            codesign -dv "$APP" 2>&1
+          done
