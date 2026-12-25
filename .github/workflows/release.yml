@@ -9,24 +9,66 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  build:
+    name: Build (${{ matrix.arch }})
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    env:
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Build
+        env:
+          APP_DEST: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}
         run: ./build.sh
+
+      - name: Verify architecture and signature
+        env:
+          APP: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}/UsageBar.app
+        run: |
+          BIN="$APP/Contents/MacOS/UsageBar"
+          test -x "$BIN"
+          lipo "$BIN" -verify_arch "$ARCH"
+          lipo -archs "$BIN"
+          codesign --verify --deep --strict "$APP"
 
       - name: Package app
         id: package
+        env:
+          APP: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}/UsageBar.app
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          ZIP="UsageBar-${VERSION}-macos-arm64.zip"
-          ditto -c -k --keepParent "$HOME/Applications/UsageBar.app" "$ZIP"
+          ZIP="UsageBar-${VERSION}-macos-${ARCH}.zip"
+          ditto -c -k --keepParent "$APP" "$ZIP"
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+
+      - name: Upload packaged app
+        uses: actions/upload-artifact@v4
+        with:
+          name: usagebar-${{ matrix.arch }}
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packaged apps
+        uses: actions/download-artifact@v4
+        with:
+          pattern: usagebar-*
+          path: dist
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -lh dist
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.package.outputs.zip }}
+          files: dist/*.zip
           generate_release_notes: true

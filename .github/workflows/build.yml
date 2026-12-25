@@ -8,7 +8,14 @@ on:
 
 jobs:
   build:
+    name: Build (${{ matrix.arch }})
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    env:
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
 
@@ -16,12 +23,25 @@ jobs:
         run: swiftc --version
 
       - name: Build app bundle
+        env:
+          APP_DEST: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}
         run: ./build.sh
 
-      - name: Smoke test with mock data
-        run: ./build/UsageBar --dump --mock
+      - name: Smoke test with mock data (native architecture only)
+        run: |
+          if [ "$(uname -m)" = "$ARCH" ]; then
+            ./build/UsageBar --dump --mock
+          else
+            echo "Skipping execution: $ARCH build on $(uname -m) runner"
+          fi
 
       - name: Check bundle and signature
+        env:
+          APP: ${{ runner.temp }}/UsageBar-${{ matrix.arch }}/UsageBar.app
         run: |
-          test -x "$HOME/Applications/UsageBar.app/Contents/MacOS/UsageBar"
-          codesign -dv "$HOME/Applications/UsageBar.app" 2>&1 | head -3
+          BIN="$APP/Contents/MacOS/UsageBar"
+          test -x "$BIN"
+          lipo "$BIN" -verify_arch "$ARCH"
+          lipo -archs "$BIN"
+          codesign --verify --deep --strict "$APP"
+          codesign -dv "$APP" 2>&1 | head -3

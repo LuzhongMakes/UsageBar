@@ -22,20 +22,29 @@ macOS 状态栏小工具：点一下，直接看到 **OpenCode Go 的 5 小时 /
 
 ## 下载（免编译）
 
-到 [Releases](https://github.com/LuzhongMakes/UsageBar/releases) 下载 `UsageBar-<版本>-macos-arm64.zip`，
+到 [Releases](https://github.com/LuzhongMakes/UsageBar/releases) 按电脑芯片下载对应安装包：
+
+- Apple Silicon（M 系列）：`UsageBar-<版本>-macos-arm64.zip`
+- Intel：`UsageBar-<版本>-macos-x86_64.zip`
+
 解压后把 `UsageBar.app` 放进 `~/Applications/`（或 `/Applications/`）。
 
 > 应用是 ad-hoc 签名（未公证），首次打开若被 Gatekeeper 拦截：右键 → 打开；
-> 或执行 `xattr -dr com.apple.quarantine ~/Applications/UsageBar.app`。仅支持 Apple Silicon + macOS 13+。
+> 或执行 `xattr -dr com.apple.quarantine ~/Applications/UsageBar.app`。支持 Intel 与 Apple Silicon，要求 macOS 13+。
 
 ## 用起来
 
 ```bash
 git clone https://github.com/LuzhongMakes/UsageBar.git usagebar && cd usagebar
 ./build.sh run          # 编译 + 装到 ~/Applications + 启动（可用 APP_DEST=... 改安装位置）
+ARCH=x86_64 ./build.sh  # 编译 Intel 版本
+ARCH=arm64 ./build.sh   # 编译 Apple Silicon 版本
+ARCH=universal ./build.sh  # 编译同时支持 Intel 与 Apple Silicon 的通用版本
 ```
 
 要求：macOS 13+、Xcode Command Line Tools（提供 `swiftc`）。
+默认按当前机器架构构建；Push 到 `main` / PR 会由 GitHub Actions 交叉验证 `arm64` 与 `x86_64`，
+推送 `v*` 标签时会自动发布两个架构的 zip。
 
 1. 状态栏出现仪表图标 + 百分比（颜色随用量变化：<70% 绿、70–90% 橙、>90% 红）。
 2. 点图标 → 下拉面板，按来源分组：
