@@ -5,7 +5,9 @@
 macOS 状态栏小工具：点一下，直接看到 **OpenCode Go 的 5 小时 / 本周 / 本月额度用了多少、什么时候重置**。
 以后要加 DeepSeek 余额、Codex 额度，只是新增一个数据源，界面不用改。
 
-![菜单面板](docs/preview-dark.png)
+<img src="https://cdn.jsdelivr.net/gh/LuzhongMakes/UsageBar@main/docs/preview-dark.png" alt="菜单面板" width="380">
+
+> 图片加载不出来？[点此直接打开原图](https://cdn.jsdelivr.net/gh/LuzhongMakes/UsageBar@main/docs/preview-dark.png)（部分网络访问 `raw.githubusercontent.com` 不稳定，所以 README 走了 CDN）。
 
 ## 安装位置
 
