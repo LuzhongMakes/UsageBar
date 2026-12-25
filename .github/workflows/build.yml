@@ -1,0 +1,27 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Swift toolchain
+        run: swiftc --version
+
+      - name: Build app bundle
+        run: ./build.sh
+
+      - name: Smoke test with mock data
+        run: ./build/UsageBar --dump --mock
+
+      - name: Check bundle and signature
+        run: |
+          test -x "$HOME/Applications/UsageBar.app/Contents/MacOS/UsageBar"
+          codesign -dv "$HOME/Applications/UsageBar.app" 2>&1 | head -3

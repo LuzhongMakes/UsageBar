@@ -1,5 +1,7 @@
 # 用量条 UsageBar
 
+[![Build](https://github.com/LuzhongMakes/UsageBar/actions/workflows/build.yml/badge.svg)](https://github.com/LuzhongMakes/UsageBar/actions/workflows/build.yml)
+
 macOS 状态栏小工具：点一下，直接看到 **OpenCode Go 的 5 小时 / 本周 / 本月额度用了多少、什么时候重置**。
 以后要加 DeepSeek 余额、Codex 额度，只是新增一个数据源，界面不用改。
 
@@ -15,6 +17,14 @@ macOS 状态栏小工具：点一下，直接看到 **OpenCode Go 的 5 小时 /
 | 日志 | `~/Library/Logs/UsageBar.log` |
 | 密钥 | 系统钥匙串，service `com.chenluzhong.usagebar` |
 | 开机自启 | LaunchAgent `com.chenluzhong.usagebar`（菜单里勾选才创建） |
+
+## 下载（免编译）
+
+到 [Releases](https://github.com/LuzhongMakes/UsageBar/releases) 下载 `UsageBar-<版本>-macos-arm64.zip`，
+解压后把 `UsageBar.app` 放进 `~/Applications/`（或 `/Applications/`）。
+
+> 应用是 ad-hoc 签名（未公证），首次打开若被 Gatekeeper 拦截：右键 → 打开；
+> 或执行 `xattr -dr com.apple.quarantine ~/Applications/UsageBar.app`。仅支持 Apple Silicon + macOS 13+。
 
 ## 用起来
 
