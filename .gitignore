@@ -1,0 +1,21 @@
+# 构建产物
+build/
+*.app/
+# 旧版本留在根目录的编译产物
+/UsageBar
+
+# 本地状态（配置/缓存都在 ~/Library，不放仓库；这里兜底）
+config.json
+state.json
+*.log
+
+# macOS
+.DS_Store
+._*
+
+# 编辑器 / Xcode
+.swiftpm/
+xcuserdata/
+*.xcodeproj/xcuserdata/
+.idea/
+.vscode/
